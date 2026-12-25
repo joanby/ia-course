@@ -25,5 +25,5 @@ class ResizeReshapeFrames(gym.ObservationWrapper):
         if len(obs.shape) == 3:
             obs = cv2.resize(obs, (self.desired_width, self.desired_height))
             if obs.shape[2] < obs.shape[0]:
-                obs = np.reshape(obs, (obs.shape[2], obs.shape[1], obs.shape[0]))
+                obs = np.transpose(obs, (2, 0, 1))  # reshape no mueve ejes
         return obs

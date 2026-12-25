@@ -1,13 +1,13 @@
 # Cambios 2026
 
-> Lo último (diciembre de 2026) está [al principio](#diciembre-de-2026-seis-fallos-que-no-daban-error).
+> Lo último (diciembre de 2026) está [al principio](#diciembre-de-2026-siete-fallos-que-no-daban-error).
 
-# Diciembre de 2026: seis fallos que no daban error
+# Diciembre de 2026: siete fallos que no daban error
 
 Re-ejecutado el 25-dic-2026 en macOS (Apple Silicon, CPU) con Python 3.13,
 PyTorch 2.16.0, Gymnasium 1.4.0 y ale-py 0.12.1. El código arrancaba sin
 errores, pero el DQN de Atari y el A2C con imágenes no hacían lo que explican
-las clases. Los seis fallos vienen de 2018.
+las clases. Los siete fallos vienen de 2018.
 
 | Fallo | Qué pasaba | Arreglo | Fichero |
 |---|---|---|---|
@@ -17,6 +17,7 @@ las clases. Los seis fallos vienen de 2018.
 | Truncar no es terminar | Al agotarse el tiempo se daba el valor futuro por cero | Solo `terminated` lo anula | `DeepQLearner.py`, `a2c.py` y cuadernos |
 | Imágenes en A2C | `reshape` + `np.resize` convertían 4 fotogramas de 84×84 en 84 «canales» de números cortados | La observación pasa tal cual y las redes usan `input_shape[0]` | `tema5/a2c.py`, su cuaderno y `function_aproximator/deep.py` |
 | Objetivo en Swallow | El objetivo propagaba gradiente y sumaba futuro tras acabar el episodio | `detach()` y solo `terminated` anula el futuro | `tema3/SwallowQLearner.py` y su cuaderno |
+| Canales de imagen | `reshape` para pasar a (canales, alto, ancho) no mueve ejes: mezcla los píxeles | `np.transpose(obs, (2, 0, 1))` | `environments/utils.py` (tema3 y tema5) |
 
 **Modelos entrenados.** Los dos `.ptm` de `tema3/trained_models/` aprendieron
 con el doble `/255`. Para que jueguen igual con el código corregido se han
