@@ -53,8 +53,9 @@ class SwallowQLearner(object):
         return action
         
         
-    def learn(self, obs, action, reward, next_obs):
-        td_target = reward + self.gamma * torch.max(self.Q(next_obs))
+    def learn(self, obs, action, reward, next_obs, terminated):
+        # El objetivo no propaga gradiente y, si el episodio terminó, no hay futuro
+        td_target = reward + self.gamma * torch.max(self.Q(next_obs)).detach() * (not terminated)
         td_error = torch.nn.functional.mse_loss(self.Q(obs)[action], td_target)
         self.Q_optimizer.zero_grad()
         td_error.backward()
@@ -116,8 +117,8 @@ if __name__ == "__main__":
             action = agent.get_action(obs)
             next_obs, reward, terminated, truncated, info = environment.step(action)
             done = terminated or truncated
-            agent.memory.store(Experience(obs, action, reward, next_obs, done))
-            agent.learn(obs, action, reward, next_obs)
+            agent.memory.store(Experience(obs, action, reward, next_obs, terminated))
+            agent.learn(obs, action, reward, next_obs, terminated)
             
             obs = next_obs
             total_reward += reward
