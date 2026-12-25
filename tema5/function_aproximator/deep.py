@@ -22,7 +22,7 @@ class DeepActor(torch.nn.Module):
         """
         super(DeepActor, self).__init__()
         self.device = device
-        self.layer1 = torch.nn.Sequential(torch.nn.Conv2d(input_shape[2], 32, 8, stride = 4, padding = 0),
+        self.layer1 = torch.nn.Sequential(torch.nn.Conv2d(input_shape[0], 32, 8, stride = 4, padding = 0),
                                           torch.nn.ReLU())
         self.layer2 = torch.nn.Sequential(torch.nn.Conv2d(32, 64, 3, stride = 2, padding = 0),
                                           torch.nn.ReLU())
@@ -64,7 +64,7 @@ class DeepDiscreteActor(torch.nn.Module):
         """
         super(DeepDiscreteActor, self).__init__()
         self.device = device
-        self.layer1 = torch.nn.Sequential(torch.nn.Conv2d(input_shape[2], 32, 8, stride = 4, padding = 0),
+        self.layer1 = torch.nn.Sequential(torch.nn.Conv2d(input_shape[0], 32, 8, stride = 4, padding = 0),
                                           torch.nn.ReLU())
         self.layer2 = torch.nn.Sequential(torch.nn.Conv2d(32, 64, 3, stride = 2, padding = 0),
                                           torch.nn.ReLU())
@@ -103,7 +103,7 @@ class DeepCritic(torch.nn.Module):
         """
         super(DeepCritic, self).__init__()
         self.device = device
-        self.layer1 = torch.nn.Sequential(torch.nn.Conv2d(input_shape[2], 32, 8, stride = 4, padding = 0),
+        self.layer1 = torch.nn.Sequential(torch.nn.Conv2d(input_shape[0], 32, 8, stride = 4, padding = 0),
                                           torch.nn.ReLU())
         self.layer2 = torch.nn.Sequential(torch.nn.Conv2d(32, 64, 3, stride = 2, padding = 0),
                                           torch.nn.ReLU())
@@ -141,7 +141,7 @@ class DeepActorCritic(torch.nn.Module):
         """
         super(DeepActorCritic, self).__init__()
         self.device = device
-        self.layer1 = torch.nn.Sequential(torch.nn.Conv2d(input_shape[2], 32, 8, stride = 4, padding = 0),
+        self.layer1 = torch.nn.Sequential(torch.nn.Conv2d(input_shape[0], 32, 8, stride = 4, padding = 0),
                                           torch.nn.ReLU())
         self.layer2 = torch.nn.Sequential(torch.nn.Conv2d(32, 64, 3, stride = 2, padding = 0),
                                           torch.nn.ReLU())

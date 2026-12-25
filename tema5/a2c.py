@@ -163,9 +163,6 @@ class DeepActorCriticAgent(mp.Process):
             
     def preprocess_obs(self, obs):
         obs = np.array(obs)
-        if len(obs.shape) == 3:
-            obs = np.reshape(obs, (obs.shape[2], obs.shape[1], obs.shape[0]))
-            obs = np.resize(obs, (obs.shape[0], 84, 84))
         
         obs = torch.from_numpy(obs).unsqueeze(0).float()
         return obs
@@ -374,7 +371,7 @@ class DeepActorCriticAgent(mp.Process):
                 step_num += 1
                 
                 if not args.test and (step_num > self.params["learning_step_thresh"] or done):
-                    self.learn(next_obs, done)
+                    self.learn(next_obs, terminated)
                     step_num = 0
                     
                     if done:

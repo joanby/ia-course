@@ -43,5 +43,8 @@ class ExperienceMemory(object):
         :param experience: Objeto experiencia a ser almacenado en memoria
         :return:
         """
-        self.memory.insert(self.memory_idx % self.capacity, exp)
+        if len(self.memory) < self.capacity:
+            self.memory.append(exp)
+        else:
+            self.memory[self.memory_idx % self.capacity] = exp
         self.memory_idx += 1

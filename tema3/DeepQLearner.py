@@ -97,6 +97,7 @@ class DeepQLearner(object):
         
         if self.params['use_target_network']:
             self.Q_target = self.DQN(obs_shape, action_shape, device).to(device)
+            self.Q_target.load_state_dict(self.Q.state_dict())
            
         self.policy = self.epsilon_greedy_Q
         self.epsilon_max = self.params['epsilon_max']
@@ -111,7 +112,6 @@ class DeepQLearner(object):
          
     def get_action(self, obs):
         obs = np.array(obs)
-        obs = obs / 255.0
         if len(obs.shape) == 3: # tenemos una imagen
             if obs.shape[2] < obs.shape[0]: # WxHxC -> C x H x W
                 obs = obs.reshape(obs.shape[2], obs.shape[1], obs.shape[0])
@@ -157,19 +157,17 @@ class DeepQLearner(object):
         :return: 
         """
         batch_xp = Experience(*zip(*experiences))
-        obs_batch = np.array(batch_xp.obs)/255.0
+        obs_batch = np.array(batch_xp.obs)
         action_batch = np.array(batch_xp.action)
         reward_batch = np.array(batch_xp.reward)
         
         if self.params["clip_reward"]:
             reward_batch = np.sign(reward_batch)
-        next_obs_batch = np.array(batch_xp.next_obs)/255.0
+        next_obs_batch = np.array(batch_xp.next_obs)
         done_batch = np.array(batch_xp.done)
         
         
         if self.params['use_target_network']:
-            if self.step_num % self.params['target_network_update_frequency'] == 0:
-                self.Q_target.load_state_dict(self.Q.state_dict())
             td_target = reward_batch + ~done_batch *\
                         np.tile(self.gamma, len(next_obs_batch)) * \
                         torch.max(self.Q_target(next_obs_batch),1)[0].data.tolist()
@@ -209,6 +207,8 @@ class DeepQLearner(object):
         agent_state = torch.load(file_name, map_location = lambda storage, loc: storage, weights_only=False)
         self.Q.load_state_dict(agent_state["Q"])
         self.Q.to(device)
+        if self.params['use_target_network']:
+            self.Q_target.load_state_dict(self.Q.state_dict())
         self.best_mean_reward = agent_state["best_mean_reward"]
         self.best_reward = agent_state["best_reward"]
         print("Cargado del modelo Q desde", file_name,
@@ -275,12 +275,19 @@ if __name__ == "__main__":
             action = agent.get_action(obs)
             next_obs, reward, terminated, truncated, info = environment.step(action)
             done = terminated or truncated
-            agent.memory.store(Experience(obs, action, reward, next_obs, done))
+            # Solo "terminated" anula el valor futuro: truncar no es terminar
+            agent.memory.store(Experience(obs, action, reward, next_obs, terminated))
             
             obs = next_obs
             total_reward += reward
             step += 1
             global_step_num += 1
+
+            # Aprender cada 4 pasos, no solo al acabar el episodio
+            if global_step_num % 4 == 0 and agent.memory.get_size() >= 2*agent_params['replay_start_size'] and not args.test:
+                agent.replay_experience()
+            if agent_params['use_target_network'] and global_step_num % agent_params['target_network_update_frequency'] == 0:
+                agent.Q_target.load_state_dict(agent.Q.state_dict())
             
             if done is True:
                 episode += 1
@@ -305,9 +312,6 @@ if __name__ == "__main__":
                 writer.add_scalar("main/mean_ep_reward", np.mean(episode_rewards), global_step_num)
                 writer.add_scalar("main/max_ep_reward", agent.best_reward, global_step_num)
                 
-                if agent.memory.get_size() >= 2*agent_params['replay_start_size'] and not args.test:
-                    agent.replay_experience()
-                    
                 break
             
     environment.close()

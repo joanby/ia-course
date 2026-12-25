@@ -1,5 +1,33 @@
 # Cambios 2026
 
+> Lo último (diciembre de 2026) está [al principio](#diciembre-de-2026-cinco-fallos-que-no-daban-error).
+
+# Diciembre de 2026: cinco fallos que no daban error
+
+Re-ejecutado el 25-dic-2026 en macOS (Apple Silicon, CPU) con Python 3.13,
+PyTorch 2.16.0, Gymnasium 1.4.0 y ale-py 0.12.1. El código arrancaba sin
+errores, pero el DQN de Atari y el A2C con imágenes no hacían lo que explican
+las clases. Los cinco fallos vienen de 2018.
+
+| Fallo | Qué pasaba | Arreglo | Fichero |
+|---|---|---|---|
+| Memoria «cíclica» | `list.insert` no sobrescribe: la memoria crecía sin límite | `append` mientras hay hueco; después, asignar en `idx % capacidad` | `utils/experience_memory.py` (tema3 y tema5) |
+| Red objetivo | Solo se copiaba si un episodio acababa justo en un múltiplo de 2000 pasos, y se aprendía una vez por episodio | Copia cada 2000 pasos y aprendizaje cada 4 pasos; copia también al crear y al cargar | `tema3/DeepQLearner.py` y su cuaderno |
+| Doble `/255` | La imagen se dividía al preprocesar y otra vez al usarla: la red veía valores entre 0 y 0,004 | Se divide solo en `process_frame_84` | `tema3/DeepQLearner.py` y su cuaderno |
+| Truncar no es terminar | Al agotarse el tiempo se daba el valor futuro por cero | Solo `terminated` lo anula | `DeepQLearner.py`, `a2c.py` y cuadernos |
+| Imágenes en A2C | `reshape` + `np.resize` convertían 4 fotogramas de 84×84 en 84 «canales» de números cortados | La observación pasa tal cual y las redes usan `input_shape[0]` | `tema5/a2c.py`, su cuaderno y `function_aproximator/deep.py` |
+
+**Modelos entrenados.** Los dos `.ptm` de `tema3/trained_models/` aprendieron
+con el doble `/255`. Para que jueguen igual con el código corregido se han
+dividido entre 255 los pesos de su primera capa: con las mismas semillas, las
+partidas de `DQL_Seaquest-v0` son idénticas a las de antes. No son agentes
+buenos (media guardada 1,59 en Seaquest); siguen siendo una demostración.
+
+**Sin verificar:** un entrenamiento largo (cuánto mejora el agente con estos
+arreglos), Google Colab y `tema5/a2c.ipynb` (no arranca en macOS).
+
+---
+
 Este documento explica qué se ha tocado en el código del *Curso Completo de
 Inteligencia Artificial con Python* para que vuelva a ejecutarse en 2026, y
 por qué. No es un diff: es la explicación de qué decidió cada librería entre
